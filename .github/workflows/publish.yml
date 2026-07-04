@@ -43,12 +43,27 @@ jobs:
     needs: build-and-push
 
     steps:
-      - name: Trigger Dokploy webhook
+      - name: Trigger Dokploy webhook (impersonate browser)
         run: |
-          curl -sSf -X POST "${{ secrets.DOKPLOY_WEBHOOK_URL }}" \
-            -H "Content-Type: application/json" \
-            --max-time 120 \
-            --retry 3 \
-            --retry-delay 5
+          pip install curl_cffi
+          python3 -c '
+          import os, time
+          from curl_cffi import requests
+          url = os.environ["DOKPLOY_WEBHOOK_URL"]
+          headers = {"Content-Type": "application/json"}
+          for i in range(3):
+              try:
+                  print(f"Triggering webhook (attempt {i+1})...")
+                  r = requests.post(url, headers=headers, impersonate="chrome", timeout=120)
+                  print(f"Response status code: {r.status_code}")
+                  r.raise_for_status()
+                  print("Webhook triggered successfully!")
+                  break
+              except Exception as e:
+                  if i == 2:
+                      raise e
+                  print(f"Attempt failed: {e}. Retrying in 5 seconds...")
+                  time.sleep(5)
+          '
         env:
           DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
