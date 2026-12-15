@@ -10,7 +10,8 @@ returns a real HTTP 404 for unknown fallback requests.
   homepage.
 - Unknown paths and query-string probes return `404` with the custom page.
 - `/css/style.css` remains available to the error pages.
-- `/403.html`, `/404.html`, `/500.html`, `/502.html`, and `/503.html` remain
+- `/403.html`, `/404.html`, `/500.html`, `/502.html`, `/503.html`, and
+  `/504.html` remain
   directly fetchable so Traefik's `errors` middleware can retrieve them.
 - Hidden files and directories are rejected, including `/.env` and
   `/.git/config`.
@@ -36,10 +37,11 @@ curl -sS -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8080/?url=.env'
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/.env
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/css/style.css
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/404.html
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/504.html
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/healthz
 ```
 
-Expected status codes are `404`, `404`, `404`, `200`, `200`, and `200`.
+Expected status codes are `404`, `404`, `404`, `200`, `200`, `200`, and `200`.
 
 ## Design
 
